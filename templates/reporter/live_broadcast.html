@@ -5,7 +5,21 @@
 {% block page_title %}🔴 Live Broadcast Studio{% endblock %}
 
 {% block extra_head %}
+<!-- Google Fonts with full Odia Unicode Support -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Oriya:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
+/* Modern Broadcast Studio Styles with Full Odia Script Support */
+.strap-headline-text,
+.strap-reporter-info,
+.strap-reporter-name,
+.strap-district-text,
+#headlineInput,
+#strapHeadline,
+.prompter-text {
+    font-family: 'Noto Sans Oriya', 'Nirmala UI', 'Kalinga', 'Inter', -apple-system, sans-serif !important;
+}
 /* Modern Broadcast Studio Styles */
 .live-studio-container {
     max-width: 1380px;
@@ -1018,7 +1032,8 @@
                     <label for="headlineInput" class="form-label">Live Story Headline (Odisha / English) *</label>
                     <input type="text" id="headlineInput" class="form-input" 
                         value="Ground Zero Live Field Coverage from {{ district }}"
-                        placeholder="e.g. Cuttack flood relief live operations update...">
+                        placeholder="ଓଡ଼ିଆ କିମ୍ବା English ରେ ହେଡଲାଇନ୍ ଲେଖନ୍ତୁ (e.g. ରାଜ୍ୟରେ ପ୍ରବଳ ବର୍ଷା ସମ୍ଭାବନା / Ground Zero Live...)">
+                    <small style="color: #64748b; font-size: 11px;">ଓଡ଼ିଆ (Odia) ଏବଂ ଇଂରାଜୀ (English) ଉଭୟ ଲିପି ସମ୍ପୂର୍ଣ୍ଣ ସପୋର୍ଟେଡ୍ — ଏହା ସିଧାସଳଖ YouTube Live ରେ ଦେଖାଯିବ।</small>
                 </div>
 
                 <div class="form-row">
@@ -1473,7 +1488,7 @@
                 const badgeH = 46;
                 const badgeY = photoY + Math.round((photoSize - badgeH) / 2); // vertically centered
                 const repText = `${repName}` + (repDist ? `  |  ${repDist.toUpperCase()}` : '');
-                canvasCtx.font = 'bold 16px "Inter", -apple-system, sans-serif';
+                canvasCtx.font = 'bold 16px "Noto Sans Oriya", "Nirmala UI", "Kalinga", "Inter", -apple-system, sans-serif';
                 const repTextW = canvasCtx.measureText(repText).width;
                 const badgeW = repTextW + 36;
 
@@ -1487,7 +1502,7 @@
 
                 // Reporter Name & District text
                 canvasCtx.fillStyle = '#f8fafc';
-                canvasCtx.font = 'bold 16px "Inter", -apple-system, sans-serif';
+                canvasCtx.font = 'bold 16px "Noto Sans Oriya", "Nirmala UI", "Kalinga", "Inter", -apple-system, sans-serif';
                 canvasCtx.textAlign = 'left';
                 canvasCtx.textBaseline = 'middle';
                 canvasCtx.fillText(repText, badgeX + 16, badgeY + (badgeH / 2));
@@ -1515,20 +1530,25 @@
 
                 canvasCtx.fillStyle = '#ffffff';
                 canvasCtx.font = '900 16px "Inter", -apple-system, sans-serif';
-                canvasCtx.fillText('BREAKING', strapX + 22, strapY + 31);
+                canvasCtx.textAlign = 'left';
+                canvasCtx.textBaseline = 'middle';
+                canvasCtx.fillText('BREAKING', strapX + 22, strapY + 25);
 
-                // Live Headline Text
+                // Live Headline Text (With Full Odia Unicode & Conjunct Support)
                 canvasCtx.fillStyle = '#ffffff';
-                canvasCtx.font = 'bold 17px "Inter", -apple-system, sans-serif';
+                canvasCtx.font = 'bold 18px "Noto Sans Oriya", "Nirmala UI", "Kalinga", "Inter", -apple-system, sans-serif';
+                canvasCtx.textAlign = 'left';
+                canvasCtx.textBaseline = 'middle';
                 let maxW = strapW - tabW - 35;
                 let displayTitle = headline;
                 if (canvasCtx.measureText(displayTitle).width > maxW) {
-                    while (displayTitle.length > 10 && canvasCtx.measureText(displayTitle + '...').width > maxW) {
-                        displayTitle = displayTitle.slice(0, -1);
+                    const chars = Array.from(displayTitle);
+                    while (chars.length > 5 && canvasCtx.measureText(chars.join('') + '...').width > maxW) {
+                        chars.pop();
                     }
-                    displayTitle += '...';
+                    displayTitle = chars.join('') + '...';
                 }
-                canvasCtx.fillText(displayTitle, strapX + tabW + 20, strapY + 31);
+                canvasCtx.fillText(displayTitle, strapX + tabW + 20, strapY + 25);
             } catch (strapErr) {
                 console.warn('Canvas strap draw error:', strapErr);
             }
@@ -1872,6 +1892,23 @@
                 if (uploadPlaceholder) uploadPlaceholder.style.display = 'flex';
             }
         });
+    }
+
+    // Real-time Headline Sync (Supports full Odia Unicode script & English)
+    if (headlineInput) {
+        headlineInput.addEventListener('input', () => {
+            const val = headlineInput.value.trim();
+            if (strapHeadline) {
+                strapHeadline.textContent = val || 'Ground Zero Live Field Report';
+            }
+        });
+    }
+
+    // Preload Odia Font for HTML5 Canvas Compositor (Ensures instant Odia script rendering on live broadcast stream)
+    if (document.fonts && document.fonts.load) {
+        document.fonts.load('bold 18px "Noto Sans Oriya"').then(() => {
+            if (typeof drawCanvasComposite === 'function') drawCanvasComposite();
+        }).catch(() => {});
     }
 
     // Live Video Upload Handler with Real-Time Percentage (%) Progress

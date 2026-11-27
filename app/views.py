@@ -8139,6 +8139,45 @@ def admin_download_approvals_view(request):
 # 9. Live Broadcast & Field Streaming Views
 # ==========================================
 
+def reporter_live_logo_view(request):
+    """
+    Dedicated endpoint serving the Prameya live channel logo with CORS headers
+    so the HTML5 Canvas compositor can draw it without tainting or cross-origin restrictions.
+    """
+    for p in [
+        os.path.join(settings.BASE_DIR, 'app', 'static', 'images', 'liveimage.png'),
+        os.path.join(settings.BASE_DIR, 'staticfiles', 'images', 'liveimage.png'),
+        os.path.join(settings.BASE_DIR, 'app', 'static', 'images', 'prameya.png'),
+        os.path.join(settings.BASE_DIR, 'staticfiles', 'images', 'prameya.png'),
+    ]:
+        if os.path.exists(p):
+            with open(p, 'rb') as f:
+                content = f.read()
+            resp = HttpResponse(content, content_type='image/png')
+            resp['Access-Control-Allow-Origin'] = '*'
+            resp['Cache-Control'] = 'public, max-age=86400'
+            return resp
+    return HttpResponseNotFound("Logo not found")
+
+
+@login_required
+def reporter_live_photo_view(request):
+    """
+    Dedicated endpoint serving the logged-in reporter's profile photo with CORS headers
+    for safe broadcast canvas compositing.
+    """
+    reporter = getattr(request.user, 'reporter_profile', None)
+    if reporter and reporter.profile_image and hasattr(reporter.profile_image, 'path') and os.path.exists(reporter.profile_image.path):
+        mime = 'image/png' if reporter.profile_image.path.lower().endswith('.png') else 'image/jpeg'
+        with open(reporter.profile_image.path, 'rb') as f:
+            content = f.read()
+        resp = HttpResponse(content, content_type=mime)
+        resp['Access-Control-Allow-Origin'] = '*'
+        resp['Cache-Control'] = 'public, max-age=3600'
+        return resp
+    return HttpResponseNotFound("Photo not found")
+
+
 @reporter_required
 @ensure_csrf_cookie
 def reporter_live_view(request):
@@ -8156,38 +8195,14 @@ def reporter_live_view(request):
 
     setting = LiveStreamSetting.objects.first()
 
-    # Base64 Data URLs guarantee instant canvas rendering without CORS/tainting issues
-    import base64
-    channel_logo_data_url = ""
-    for logo_candidate in [
-        os.path.join(settings.BASE_DIR, 'app', 'static', 'images', 'liveimage.png'),
-        os.path.join(settings.BASE_DIR, 'app', 'static', 'images', 'prameya.png'),
-    ]:
-        if os.path.exists(logo_candidate):
-            try:
-                with open(logo_candidate, 'rb') as lf:
-                    channel_logo_data_url = "data:image/png;base64," + base64.b64encode(lf.read()).decode('ascii')
-                break
-            except Exception:
-                pass
-
-    reporter_photo_data_url = ""
-    if reporter.profile_image and hasattr(reporter.profile_image, 'path') and os.path.exists(reporter.profile_image.path):
-        try:
-            with open(reporter.profile_image.path, 'rb') as rf:
-                mime = 'image/png' if reporter.profile_image.path.lower().endswith('.png') else 'image/jpeg'
-                reporter_photo_data_url = f"data:{mime};base64," + base64.b64encode(rf.read()).decode('ascii')
-        except Exception:
-            pass
-
     context = {
         'active_page': 'reporter_live',
         'reporter': reporter,
         'active_session': active_session,
         'setting': setting,
         'district': reporter.district,
-        'channel_logo_data_url': channel_logo_data_url,
-        'reporter_photo_data_url': reporter_photo_data_url,
+        'channel_logo_data_url': '',
+        'reporter_photo_data_url': '',
     }
     return render(request, 'reporter/live_broadcast.html', context)
 

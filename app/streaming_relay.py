@@ -213,9 +213,16 @@ def generate_broadcast_overlay(output_path, headline="Live Coverage", district="
             except Exception as e:
                 logger.warning(f"Failed to paste logo on overlay: {e}")
 
-        # Font loaders
+        # Font loaders with full Odia Unicode Script Support
         font_bold = None
-        for p in ['C:/Windows/Fonts/arialbd.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/freefont/FreeSansBold.ttf']:
+        for p in [
+            'C:/Windows/Fonts/Nirmala.ttc',
+            '/usr/share/fonts/truetype/noto/NotoSansOriya-Bold.ttf',
+            '/usr/share/fonts/opentype/noto/NotoSansOriya-Bold.otf',
+            'C:/Windows/Fonts/arialbd.ttf',
+            '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+            '/usr/share/fonts/truetype/freefont/FreeSansBold.ttf'
+        ]:
             if os.path.exists(p):
                 try:
                     font_bold = ImageFont.truetype(p, 20)
@@ -230,12 +237,20 @@ def generate_broadcast_overlay(output_path, headline="Live Coverage", district="
         draw.ellipse([48, 38, 62, 52], fill=(255, 255, 255, 255))
         draw.text((70, 35), 'LIVE', fill=(255, 255, 255, 255), font=font_bold)
 
-        # Text Font
+        # Text Font with Odia / English support
         text_font = None
-        for p in ['C:/Windows/Fonts/arial.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/truetype/freefont/FreeSans.ttf']:
+        for p in [
+            'C:/Windows/Fonts/Nirmala.ttc',
+            '/usr/share/fonts/truetype/noto/NotoSansOriya-Bold.ttf',
+            '/usr/share/fonts/truetype/noto/NotoSansOriya-Regular.ttf',
+            '/usr/share/fonts/opentype/noto/NotoSansOriya-Regular.otf',
+            'C:/Windows/Fonts/arial.ttf',
+            '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+            '/usr/share/fonts/truetype/freefont/FreeSans.ttf'
+        ]:
             if os.path.exists(p):
                 try:
-                    text_font = ImageFont.truetype(p, 19)
+                    text_font = ImageFont.truetype(p, 20)
                     break
                 except Exception:
                     pass

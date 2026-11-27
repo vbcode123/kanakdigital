@@ -101,6 +101,8 @@ urlpatterns = [
     # ==========================================
     path('reporter/dashboard/', views.reporter_dashboard_view, name='reporter_dashboard'),
     path('reporter/live/', views.reporter_live_view, name='reporter_live'),
+    path('reporter/live/logo/', views.reporter_live_logo_view, name='reporter_live_logo'),
+    path('reporter/live/photo/', views.reporter_live_photo_view, name='reporter_live_photo'),
     path('reporter/profile/', views.reporter_profile_view, name='reporter_profile'),
     path('reporter/teleprompter/', views.reporter_teleprompter_view, name='reporter_teleprompter'),
     path('reporter/teleprompter/<int:pk>/', views.reporter_teleprompter_view, name='reporter_teleprompter_detail'),
