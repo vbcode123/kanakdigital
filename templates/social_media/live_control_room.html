@@ -106,8 +106,19 @@
             <div class="active-controls-col" style="display: flex; flex-direction: column; gap: 14px;">
                 <!-- Headline on Air -->
                 <div class="active-headline-box">
-                    <div class="box-label">ON-AIR LOWER THIRD HEADLINE</div>
-                    <div id="activeHeadlineText" class="headline-display">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <div class="box-label" style="margin: 0;">ON-AIR LOWER THIRD HEADLINE</div>
+                        <span id="mcrHeadlineSuccess" style="display: none; font-size: 11px; font-weight: 700; color: #10b981; background: rgba(16, 185, 129, 0.15); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.3);">
+                            ✔ Headline Updated on Live Stream!
+                        </span>
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+                        <input type="text" id="mcrHeadlineInput" class="form-input" style="flex: 1; background: #0f172a; color: #fff; border: 1.5px solid #334155; border-radius: 6px; padding: 8px 12px; font-size: 13.5px; font-family: 'Noto Sans Oriya', 'Nirmala UI', 'Kalinga', 'Inter', sans-serif;" value="{% if active_broadcast %}{{ active_broadcast.headline }}{% endif %}" placeholder="Type Odia / English headline to push on air...">
+                        <button type="button" id="btnMcrUpdateHeadline" class="btn-primary-action btn-sm" style="background: linear-gradient(135deg, #e11d48, #be123c); white-space: nowrap; padding: 8px 14px; font-size: 12.5px; font-weight: 700; border-radius: 6px; border: none; cursor: pointer;">
+                            ⚡ Push to Live
+                        </button>
+                    </div>
+                    <div id="activeHeadlineText" class="headline-display" style="display: none;">
                         {% if active_broadcast %}{{ active_broadcast.headline }}{% endif %}
                     </div>
                     <div class="active-actions-row">
@@ -1508,7 +1519,13 @@
         activeBroadcastPanel.style.display = 'flex';
         mcrStateIndicator.className = 'mcr-badge mcr-badge-live';
         mcrStateText.textContent = 'BROADCAST ON AIR';
-        if (data.headline) activeHeadlineText.textContent = data.headline;
+        if (data.headline) {
+            if (activeHeadlineText) activeHeadlineText.textContent = data.headline;
+            const mcrHeadlineInput = document.getElementById('mcrHeadlineInput');
+            if (mcrHeadlineInput && document.activeElement !== mcrHeadlineInput) {
+                mcrHeadlineInput.value = data.headline;
+            }
+        }
         if (data.reporter_name) {
             activeReporterMeta.innerHTML = `<strong>${data.reporter_name}</strong> (${data.district || ''}) &bull; Target: <strong>${data.destination_display || 'YouTube Live'}</strong>`;
         }
@@ -1690,6 +1707,62 @@
 
     if (btnManualRefresh) {
         btnManualRefresh.addEventListener('click', refreshPending);
+    }
+
+    // Desk-to-Air Real-Time Headline Modifier
+    const mcrHeadlineInput = document.getElementById('mcrHeadlineInput');
+    const btnMcrUpdateHeadline = document.getElementById('btnMcrUpdateHeadline');
+    const mcrHeadlineSuccess = document.getElementById('mcrHeadlineSuccess');
+
+    async function sendMcrHeadlineUpdate() {
+        if (!mcrHeadlineInput || !currentLiveSessionId) return;
+        const newHeadline = mcrHeadlineInput.value.trim();
+        if (!newHeadline) {
+            alert('Headline cannot be empty.');
+            mcrHeadlineInput.focus();
+            return;
+        }
+
+        if (btnMcrUpdateHeadline) btnMcrUpdateHeadline.disabled = true;
+        try {
+            const fd = new FormData();
+            fd.append('session_id', currentLiveSessionId);
+            fd.append('headline', newHeadline);
+            const res = await fetch('/api/live/update-headline/', {
+                method: 'POST',
+                headers: { 'X-CSRFToken': getCsrfToken() },
+                body: fd
+            });
+            const data = await res.json();
+            if (data.success) {
+                if (activeHeadlineText) activeHeadlineText.textContent = newHeadline;
+                if (mcrHeadlineSuccess) {
+                    mcrHeadlineSuccess.style.display = 'inline-block';
+                    setTimeout(() => {
+                        if (mcrHeadlineSuccess) mcrHeadlineSuccess.style.display = 'none';
+                    }, 3000);
+                }
+            } else {
+                alert('Headline update failed: ' + (data.error || 'Unknown error'));
+            }
+        } catch (e) {
+            console.warn('MCR headline push failed:', e);
+            alert('Network error while updating live headline.');
+        } finally {
+            if (btnMcrUpdateHeadline) btnMcrUpdateHeadline.disabled = false;
+        }
+    }
+
+    if (btnMcrUpdateHeadline) {
+        btnMcrUpdateHeadline.addEventListener('click', sendMcrHeadlineUpdate);
+    }
+    if (mcrHeadlineInput) {
+        mcrHeadlineInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendMcrHeadlineUpdate();
+            }
+        });
     }
 
     // ==========================================

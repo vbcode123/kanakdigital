@@ -8801,4 +8801,32 @@ def api_live_save_recording(request):
     })
 
 
+@csrf_exempt
+@login_required
+def api_reporter_update_headline(request):
+    """
+    Update live story headline in real-time while broadcast is actively ON-AIR.
+    Can be called by either the field reporter on air or the Social Media Desk in MCR.
+    """
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'error': 'POST required'}, status=405)
+
+    session_id = request.POST.get('session_id')
+    new_headline = request.POST.get('headline', '').strip()
+
+    if not session_id or not new_headline:
+        return JsonResponse({'success': False, 'error': 'session_id and headline required'}, status=400)
+
+    session = get_object_or_404(LiveBroadcastSession, pk=session_id)
+    session.headline = new_headline
+    session.save(update_fields=['headline'])
+
+    return JsonResponse({
+        'success': True,
+        'session_id': session.pk,
+        'headline': session.headline
+    })
+
+
+
 

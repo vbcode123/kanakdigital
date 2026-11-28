@@ -1125,6 +1125,28 @@
                     </div>
                 </div>
 
+                <!-- Real-time On-Air Headline Modifier (Live Studio) -->
+                <div class="on-air-headline-card" style="margin: 14px 0; padding: 14px; background: #0f172a; border: 1.5px solid rgba(225, 29, 72, 0.45); border-radius: 10px; box-shadow: 0 4px 15px rgba(225, 29, 72, 0.15);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                        <label for="liveHeadlineInput" style="font-size: 11.5px; font-weight: 800; color: #f43f5e; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; margin: 0;">
+                            <span style="display: inline-block; width: 8px; height: 8px; background: #f43f5e; border-radius: 50%; box-shadow: 0 0 8px #f43f5e;"></span>
+                            ⚡ Live Story Headline (Odisha / English)
+                        </label>
+                        <span id="headlineUpdateSuccess" style="display: none; font-size: 11px; font-weight: 700; color: #10b981; background: rgba(16, 185, 129, 0.15); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.3);">
+                            ✔ Live Strap Updated!
+                        </span>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="liveHeadlineInput" class="form-input" style="flex: 1; background: #1e293b; color: #ffffff; border: 1.5px solid #334155; border-radius: 6px; padding: 10px 14px; font-size: 14px; font-family: 'Noto Sans Oriya', 'Nirmala UI', 'Kalinga', 'Inter', sans-serif;" placeholder="Type new Odia / English headline...">
+                        <button type="button" id="btnUpdateLiveHeadline" class="btn-primary-action" style="background: linear-gradient(135deg, #e11d48, #be123c); white-space: nowrap; padding: 10px 16px; font-weight: 700; font-size: 13px; border-radius: 6px; border: none; cursor: pointer;">
+                            ⚡ Update On-Air
+                        </button>
+                    </div>
+                    <small style="color: #94a3b8; font-size: 11.5px; display: block; margin-top: 6px;">
+                        💡 <strong>Live Tip:</strong> Live chalu hone ke baad bhi yahan se headline change kar sakte hain. Odia ya English mein type karke "Update On-Air" par click karein, YouTube stream par lower-third strap turant change ho jayega.
+                    </small>
+                </div>
+
                 <div class="talkback-quick-actions">
                     <div class="label-heading">Real-Time Desk Instructions:</div>
                     <div id="activeCueBox" class="cue-box">
@@ -1269,6 +1291,9 @@
     const strapHeadline = document.getElementById('strapHeadline');
     const pendingHeadlineText = document.getElementById('pendingHeadlineText');
     const activeCueBox = document.getElementById('activeCueBox');
+    const liveHeadlineInput = document.getElementById('liveHeadlineInput');
+    const btnUpdateLiveHeadline = document.getElementById('btnUpdateLiveHeadline');
+    const headlineUpdateSuccess = document.getElementById('headlineUpdateSuccess');
 
     // State Variables
     let mediaStream = null;
@@ -2099,6 +2124,58 @@
         });
     }
 
+    // Real-Time On-Air Headline Updater (Odia / English)
+    async function updateOnAirHeadline() {
+        if (!liveHeadlineInput) return;
+        const newHeadline = liveHeadlineInput.value.trim();
+        if (!newHeadline) {
+            alert('Please enter a story headline.');
+            liveHeadlineInput.focus();
+            return;
+        }
+
+        // 1. Instantly update on-air DOM and HTML5 Canvas Compositor (Burns to 30fps YouTube stream within 33ms!)
+        if (strapHeadline) strapHeadline.textContent = newHeadline;
+        if (headlineInput) headlineInput.value = newHeadline;
+        if (pendingHeadlineText) pendingHeadlineText.textContent = newHeadline;
+
+        // Visual success badge
+        if (headlineUpdateSuccess) {
+            headlineUpdateSuccess.style.display = 'inline-block';
+            setTimeout(() => {
+                if (headlineUpdateSuccess) headlineUpdateSuccess.style.display = 'none';
+            }, 3000);
+        }
+
+        // 2. Persist to server so Social Media Desk (MCR) also receives the updated headline
+        if (activeSessionId) {
+            try {
+                const formData = new FormData();
+                formData.append('session_id', activeSessionId);
+                formData.append('headline', newHeadline);
+                await fetch('/api/live/update-headline/', {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrftoken },
+                    body: formData
+                });
+            } catch (err) {
+                console.warn('Sync live headline failed:', err);
+            }
+        }
+    }
+
+    if (btnUpdateLiveHeadline) {
+        btnUpdateLiveHeadline.addEventListener('click', updateOnAirHeadline);
+    }
+    if (liveHeadlineInput) {
+        liveHeadlineInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                updateOnAirHeadline();
+            }
+        });
+    }
+
     // State Transitions
     function transitionToStandby() {
         sessionStatus = 'standby';
@@ -2140,6 +2217,11 @@
         pendingSection.style.display = 'none';
         liveSection.style.display = 'block';
         archiveSection.style.display = 'none';
+
+        // Prepopulate On-Air Headline Editor with current active story headline
+        if (liveHeadlineInput) {
+            liveHeadlineInput.value = (headlineInput ? headlineInput.value.trim() : '') || (strapHeadline ? strapHeadline.textContent.trim() : '');
+        }
 
         liveStatusBadge.className = 'status-pill status-live';
         liveStatusText.textContent = isRecorded ? '🔴 ON AIR (RECORDED)' : '🔴 ON AIR';
@@ -2230,6 +2312,16 @@
                     prompterMessage.textContent = data.current_cue;
                     activeCueBox.textContent = `"${data.current_cue}"`;
                     prompterBanner.style.display = 'flex';
+                }
+
+                // Sync On-Air Headline if updated remotely by Social Media Desk (MCR)
+                if (data.headline && strapHeadline && data.headline !== strapHeadline.textContent) {
+                    if (document.activeElement !== liveHeadlineInput) {
+                        strapHeadline.textContent = data.headline;
+                        if (headlineInput) headlineInput.value = data.headline;
+                        if (liveHeadlineInput) liveHeadlineInput.value = data.headline;
+                        if (pendingHeadlineText) pendingHeadlineText.textContent = data.headline;
+                    }
                 }
             }
         } catch (e) {
