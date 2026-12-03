@@ -4,11 +4,11 @@ from django.contrib.auth.models import User
 
 def generate_next_reporter_id():
     """
-    Generates the next unique Reporter ID in the format PD_<number>,
-    starting at PD_1001 or incrementing from the highest existing PD_ or NL_ number.
+    Generates the next unique Reporter ID in the format KN_<number>,
+    starting at KN_1001 or incrementing from the highest existing KN_, PD_, or NL_ number.
     """
     reporters = Reporter.objects.filter(
-        models.Q(reporter_id__startswith='PD_') | models.Q(reporter_id__startswith='NL_')
+        models.Q(reporter_id__startswith='KN_') | models.Q(reporter_id__startswith='PD_') | models.Q(reporter_id__startswith='NL_')
     )
     max_num = 1000
     for r in reporters:
@@ -18,7 +18,7 @@ def generate_next_reporter_id():
                 val = int(suffix)
                 if val > max_num:
                     max_num = val
-    return f"PD_{max_num + 1}"
+    return f"KN_{max_num + 1}"
 
 
 _ACTIVE_PRESENCE_CACHE = {
@@ -195,7 +195,7 @@ class Reporter(OnlineStatusMixin, models.Model):
         blank=True, 
         null=True, 
         db_index=True, 
-        help_text="Official Reporter ID (e.g. PD_1001)"
+        help_text="Official Reporter ID (e.g. KN_1001)"
     )
     name = models.CharField(max_length=150, help_text="Full Name of the Reporter")
     phone_number = models.CharField(max_length=20, unique=True, help_text="Login Phone Number")

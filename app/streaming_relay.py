@@ -1,5 +1,5 @@
 """
-Real-time RTMP Streaming Relay Engine for Prameya Digital Newsroom.
+Real-time RTMP Streaming Relay Engine for Kanak Newsroom.
 Receives incoming live video chunks from Reporter's mobile browser (WebM / MediaRecorder)
 and transcodes / relays them via FFmpeg to YouTube Live & Facebook Live RTMP endpoints.
 """
@@ -178,7 +178,7 @@ class RelaySession:
 def generate_broadcast_overlay(output_path, headline="Live Coverage", district="", reporter_name="", logo_path=None, reporter_photo_path=None):
     """
     Generates a 1280x720 transparent RGBA broadcast plate containing:
-      - Top-right: Prameya Digital logo (scaled, crisp)
+      - Top-right: Kanak News logo (scaled, crisp)
       - Top-left: Crimson red LIVE pill badge
       - Bottom-left: Reporter circular avatar photo + Name & District identification chip
       - Bottom: Sleek dark lower-third strap with red BREAKING tag & headline text.
@@ -192,9 +192,11 @@ def generate_broadcast_overlay(output_path, headline="Live Coverage", district="
         # 1. Top-Right: Logo
         if not logo_path or not os.path.exists(logo_path):
             base_dir = Path(__file__).resolve().parent
-            logo_path = os.path.join(base_dir, 'static', 'images', 'liveimage.png')
-            if not os.path.exists(logo_path):
-                logo_path = os.path.join(base_dir, 'static', 'images', 'prameya.png')
+            for candidate in ('nandi.png', 'liveimage.png', 'prameya.png'):
+                cand_path = os.path.join(base_dir, 'static', 'images', candidate)
+                if os.path.exists(cand_path):
+                    logo_path = cand_path
+                    break
 
         if os.path.exists(logo_path):
             try:
@@ -330,7 +332,7 @@ def generate_broadcast_overlay(output_path, headline="Live Coverage", district="
 class RecordedRelaySession:
     """
     Broadcasts a pre-recorded video file (MP4/WebM) to RTMP live destinations (YouTube/Facebook)
-    in real time (-re), with optional TV news overlay (Prameya logo, LIVE badge, Breaking strap, reporter photo).
+    in real time (-re), with optional TV news overlay (Kanak News logo, LIVE badge, Breaking strap, reporter photo).
     """
     def __init__(self, session_id, video_path, target_urls, overlay_graphics=True, headline='', district='', reporter_name='', reporter_photo_path=None):
         self.session_id = str(session_id)

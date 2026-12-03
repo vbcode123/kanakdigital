@@ -1,6 +1,7 @@
 {% extends "reporter/base_reporter.html" %}
+{% load static %}
 
-{% block title %}My Press Card &amp; Profile - Prameya Digital Reporter{% endblock %}
+{% block title %}My Press Card &amp; Profile - Kanak News Reporter{% endblock %}
 {% block page_title %}My Official Press Card{% endblock %}
 
 {% block extra_head %}
@@ -206,8 +207,8 @@
     <div class="press-id-card">
         <div class="card-top-strip">
             <div class="channel-logo-tag">
-                <div class="channel-badge">N</div>
-                <div class="channel-title">NANDI<span>LIVE</span> NEWS</div>
+                <img src="{% static 'images/nandi.png' %}" alt="Kanak News Logo" style="height: 38px; width: auto; object-fit: contain;">
+                <div class="channel-title">KANAK <span>NEWS</span></div>
             </div>
             <div class="press-auth-pill">OFFICIAL PRESS ACCREDITATION</div>
         </div>
@@ -275,7 +276,7 @@
         </div>
 
         <div class="card-footer-strip">
-            <span>Authorized by Prameya Digital News Network Editorial Board</span>
+            <span>Authorized by Kanak News Editorial Board</span>
             <span style="font-family: monospace; font-weight: 700; color: var(--primary-navy);">{{ reporter.reporter_id|default:"-" }}</span>
         </div>
     </div>

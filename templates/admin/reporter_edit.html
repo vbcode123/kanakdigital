@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Edit Reporter - {{ reporter.name }} - Prameya Digital Admin{% endblock %}
+{% block title %}Edit Reporter - {{ reporter.name }} - Kanak News Admin{% endblock %}
 {% block page_title %}Edit Reporter Details{% endblock %}
 
 {% block extra_head %}
@@ -189,7 +189,7 @@
                             Reporter ID <span class="required">*</span>
                         </label>
                         <span class="badge" style="background-color: #e0f2fe; color: #0369a1; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 9999px;">
-                            Official ID (NL_)
+                            Official ID (KN_)
                         </span>
                     </div>
                     <div style="position: relative;">
@@ -199,7 +199,7 @@
                             name="reporter_id" 
                             class="form-control {% if errors.reporter_id %}is-invalid{% endif %}" 
                             value="{{ reporter.reporter_id|default:'' }}" 
-                            placeholder="e.g. PD_1001"
+                            placeholder="e.g. KN_1001"
                             style="font-family: monospace; font-weight: 700; font-size: 15px; color: #0369a1; background-color: #f8fafc; padding-left: 38px;"
                             required
                         >
